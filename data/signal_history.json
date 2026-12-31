@@ -1,0 +1,76 @@
+{
+  "2026-12-31": [
+    {
+      "ticker": "0267.HK",
+      "name": "中信股份",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 90,
+      "is_stage2": true
+    },
+    {
+      "ticker": "1099.HK",
+      "name": "國藥控股",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 84,
+      "is_stage2": true
+    },
+    {
+      "ticker": "1269.HK",
+      "name": "首控集團",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 98,
+      "is_stage2": true
+    },
+    {
+      "ticker": "2016.HK",
+      "name": "浙商銀行",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 81,
+      "is_stage2": true
+    },
+    {
+      "ticker": "3311.HK",
+      "name": "中國建築國際",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 93,
+      "is_stage2": true
+    },
+    {
+      "ticker": "3432.HK",
+      "name": "南方港股通",
+      "signal": "買入",
+      "signal_date": "2026-12-29",
+      "rs_rating": 78,
+      "is_stage2": true
+    },
+    {
+      "ticker": "3808.HK",
+      "name": "中國重汽",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 88,
+      "is_stage2": true
+    },
+    {
+      "ticker": "6699.HK",
+      "name": "時代天使",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 89,
+      "is_stage2": true
+    },
+    {
+      "ticker": "6887.HK",
+      "name": "東陽光藥",
+      "signal": "買入",
+      "signal_date": "2026-12-31",
+      "rs_rating": 73,
+      "is_stage2": true
+    }
+  ]
+}
