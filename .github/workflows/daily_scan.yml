@@ -60,7 +60,7 @@ jobs:
           TZ: Asia/Hong_Kong
           PYTHONUNBUFFERED: "1"
         run: |
-          python scan_ggt.py
+          python scanner.py
 
       - name: Commit and push updated outputs
         run: |
