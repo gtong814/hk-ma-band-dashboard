@@ -1,44 +1,87 @@
-name: Daily HK Stock Scan (GGT)
+name: Daily HK GGT Scan
 
 on:
   schedule:
-    - cron: '15 4 * * 1-5'   # 香港時間 12:17 (週一至五)
-    - cron: '20 8 * * 1-5'   # 香港時間 16:23 (週一至五)
+    # 避開整點與 :30 尖峰：04:18 UTC (12:18 HKT) 與 08:22 UTC (16:22 HKT)，週一至週五
+    - cron: "18 4 * * 1-5"
+    - cron: "22 8 * * 1-5"
   workflow_dispatch:
-
-concurrency:
-  group: daily-hk-stock-scan
-  cancel-in-progress: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: hk-ggt-scan-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-py311-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            pip-${{ runner.os }}-py311-
+
+      - name: Cache sector_cache.json
+        uses: actions/cache@v4
+        with:
+          path: sector_cache.json
+          key: ggt-sector-cache-${{ github.run_id }}
+          restore-keys: |
+            ggt-sector-cache-
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install requests beautifulsoup4 yfinance pandas numpy
+          fi
 
-      - name: Run scanner
+      - name: Run HK GGT scanner
+        env:
+          TZ: Asia/Hong_Kong
+          PYTHONUNBUFFERED: "1"
         run: |
-          python scanner.py
+          python scan_ggt.py
 
-      - name: Commit and push updated dashboard
+      - name: Commit and push updated outputs
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git reset --soft origin/main
-          git add index.html sector_cache.json
-          git diff --staged --quiet || git commit -m "Update GGT dashboard $(date -u +'%Y-%m-%d %H:%M')"
-          git push origin main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add index.html data/latest.json data/signal_history.json
+          if [ -f sector_cache.json ]; then
+            git add sector_cache.json
+          fi
+
+          if git diff --staged --quiet; then
+            echo "沒有偵測到檔案變更，略過 commit。"
+            exit 0
+          fi
+
+          TS=$(TZ=Asia/Hong_Kong date "+%Y-%m-%d %H:%M HKT")
+          git commit -m "chore: update HK GGT scan (${TS})"
+
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin HEAD && git push && break
+            echo "Push 衝突，重試第 ${attempt} 次..."
+            sleep $((attempt * 3))
+          done
